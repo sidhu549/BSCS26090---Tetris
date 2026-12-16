@@ -4,18 +4,14 @@
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
-
 using namespace std;
-
 Picture img;
-
 // Board settings
 const int ROWS = 20;
 const int COLS = 10;
 const int CELL = 25;
 const int BOARD_X = 25;
 const int BOARD_Y = 70;
-
 // Board array
 int board[ROWS][COLS];
 
@@ -31,9 +27,8 @@ const int colors[8][3] = {
     {240,130,0}
 };
 
-// STEP 2: Seven Tetris pieces
+// Seven Tetris pieces
 const int pieces[7][4][4] = {
-
     // I piece
     {
         {0,0,0,0},
@@ -96,8 +91,11 @@ int currentPiece = 0;
 int pieceX = 3;
 int pieceY = 0;
 
+// Time for automatic falling
+int fallCounter = 0;
 
-// STEP 1: Draw rectangle
+
+//  rectangle
 void drawRect(int x, int y, int w, int h,
               int r, int g, int b) {
 
@@ -125,7 +123,7 @@ void drawRect(int x, int y, int w, int h,
 }
 
 
-// STEP 1: Draw one board cell
+// one board cell
 void drawCell(int row, int col, int color) {
 
     int x = BOARD_X + col * CELL;
@@ -139,7 +137,7 @@ void drawCell(int row, int col, int color) {
 }
 
 
-// STEP 1: Clear screen
+//Clearing screen
 void clearScreen() {
 
     int y = 0;
@@ -162,7 +160,7 @@ void clearScreen() {
 }
 
 
-// STEP 1: Initialize board
+//  Initializing board
 void initializeBoard() {
 
     int row = 0;
@@ -183,7 +181,7 @@ void initializeBoard() {
 }
 
 
-// STEP 1: Draw board
+//  Drawing board
 void drawBoard() {
 
     int row = 0;
@@ -215,7 +213,7 @@ void drawBoard() {
 }
 
 
-// STEP 1: Draw complete screen
+// Drawing complete screen
 void drawGame() {
 
     clearScreen();
@@ -241,17 +239,17 @@ void drawGame() {
 }
 
 
-// STEP 2: Create a random piece
+//  Creating a random piece
 void createPiece() {
 
     currentPiece = rand() % 7;
-
+cout << "New piece: " << currentPiece << endl;
     pieceX = 3;
     pieceY = 0;
 }
 
 
-// STEP 2: Draw falling piece
+// Drawing falling piece
 void drawFallingPiece() {
 
     int row = 0;
@@ -283,15 +281,191 @@ void drawFallingPiece() {
 }
 
 
+//Checking if a position is inside the board
+bool isInsideBoard(int row, int col) {
+
+    if (row < 0 || row >= ROWS ||
+        col < 0 || col >= COLS) {
+
+        return false;
+    }
+
+    return true;
+}
+
+
+//  Checking if a board cell is empty
+bool isCellEmpty(int row, int col) {
+
+    if (board[row][col] == 0) {
+        return true;
+    }
+
+    return false;
+}
+
+
+//  Checking whether the piece can move
+bool canMove(int newX, int newY) {
+
+    int row = 0;
+
+    while (row < 4) {
+
+        int col = 0;
+
+        while (col < 4) {
+
+            if (pieces[currentPiece][row][col] == 1) {
+
+                int boardRow = newY + row;
+                int boardCol = newX + col;
+
+                if (!isInsideBoard(boardRow, boardCol)) {
+                    return false;
+                }
+
+                if (!isCellEmpty(boardRow, boardCol)) {
+                    return false;
+                }
+            }
+
+            col++;
+        }
+
+        row++;
+    }
+
+    return true;
+}
+
+
+// Moving piece left
+void moveLeft() {
+
+    if (canMove(pieceX - 1, pieceY)) {
+        pieceX--;
+    }
+}
+
+
+// Moving piece right
+void moveRight() {
+
+    if (canMove(pieceX + 1, pieceY)) {
+        pieceX++;
+    }
+}
+
+
+// Saving the piece in the board
+void savePiece() {
+
+    int row = 0;
+
+    while (row < 4) {
+
+        int col = 0;
+
+        while (col < 4) {
+
+            if (pieces[currentPiece][row][col] == 1) {
+
+                int boardRow = pieceY + row;
+                int boardCol = pieceX + col;
+
+                if (isInsideBoard(boardRow, boardCol)) {
+                    board[boardRow][boardCol] = currentPiece + 1;
+                }
+            }
+
+            col++;
+        }
+
+        row++;
+    }
+}
+
+
+// Creating the next piece
+void createNextPiece() {
+
+    createPiece();
+}
+
+
+// Moving piece down
+void moveDown() {
+
+    if (canMove(pieceX, pieceY + 1)) {
+
+        pieceY++;
+    }
+
+    else {
+
+        savePiece();
+        createNextPiece();
+    }
+}
+
+
+//  Handling keyboard input
+void handleInput() {
+
+    if (is_key_pressed(263)) {
+        moveLeft();
+    }
+
+    if (is_key_pressed(262)) {
+        moveRight();
+    }
+
+    if (is_key_pressed(264)) {
+        moveDown();
+    }
+}
+
+
+//  Automatically move piece down
+void updateFallingPiece() {
+
+    fallCounter++;
+
+    if (fallCounter >= 30) {
+
+        cout << "Moving piece down" << endl;
+
+        moveDown();
+
+        fallCounter = 0;
+    }
+}
+
+
+
+//  Updating the game
+void updateGame() {
+
+    handleInput();
+
+    updateFallingPiece();
+}
+
+
+// MAIN FUNCTION
 
 int main() {
 
     img.W = 300;
     img.H = 600;
 
-    initializeBoard();
+    srand(time(0));
 
+    initializeBoard();
     createPiece();
+
+ fallCounter = 0;
 
     while (true) {
 
@@ -302,6 +476,9 @@ int main() {
         if (!display(img, 60)) {
             break;
         }
+
+        
+        updateGame();
     }
 
     return 0;
