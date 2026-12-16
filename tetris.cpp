@@ -16,19 +16,21 @@ const int BOARD_Y = 70;
 int board[ROWS][COLS];
 
 // RGB colours
-const int colors[8][3] = {
+// RGB colours
+const int colors[9][3] = {
     {20,20,30},
-    {0,220,220},
+    {255,255,255},
     {240,220,0},
     {170,0,220},
     {0,220,0},
     {220,0,0},
     {0,80,220},
-    {240,130,0}
+    {240,130,0},
+    {255,0,255}
 };
 
 // Seven Tetris pieces
-const int pieces[7][4][4] = {
+const int pieces[8][4][4] = {
     // I piece
     {
         {0,0,0,0},
@@ -77,12 +79,20 @@ const int pieces[7][4][4] = {
         {0,0,0,0}
     },
 
-    // L piece
+       // L piece
     {
         {0,0,0,0},
         {0,0,1,0},
         {1,1,1,0},
         {0,0,0,0}
+    },
+
+    // Vertical I piece
+    {
+        {0,1,0,0},
+        {0,1,0,0},
+        {0,1,0,0},
+        {0,1,0,0}
     }
 };
 
@@ -242,7 +252,7 @@ void drawGame() {
 //  Creating a random piece
 void createPiece() {
 
-    currentPiece = rand() % 7;
+   currentPiece = rand() % 8;
 cout << "New piece: " << currentPiece << endl;
     pieceX = 3;
     pieceY = 0;
